@@ -13,3 +13,10 @@ jobs:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code
       - run: claude plugin validate .
+      - run: npm install -g @openai/codex
+      - name: Test Codex installation
+        run: |
+          export CODEX_HOME="$RUNNER_TEMP/codex"
+          mkdir -p "$CODEX_HOME"
+          codex plugin marketplace add .
+          codex plugin add orca-coordinator@irvingpop
