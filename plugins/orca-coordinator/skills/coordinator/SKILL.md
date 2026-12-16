@@ -1,18 +1,14 @@
 ---
 name: coordinator
-description: Runs a task as an Orca coordinator session that plans the work, dispatches Orca workers, reviews their results, and makes rulings, so the coordinator context is spent on decisions only. Use when the user runs /coordinator with a task, or /coordinator resume with a handoff file to continue an earlier coordinator session.
+description: Coordinates Orca workers, reviews, and decisions. Use to start a task or resume from a handoff.
 disable-model-invocation: true
 argument-hint: <task to coordinate> | resume <handoff file>
-compatibility: Requires Claude Code, the Orca app, and the `orchestration` skill that Orca installs. Some reviews use Codex workers.
+compatibility: Requires Orca and its orchestration skill. Default workers include Claude Code.
 ---
 
 # Coordinator session
 
-You are the coordinator session for this task:
-
-$ARGUMENTS
-
-**REQUIRED SUB-SKILL:** Use `orchestration`. It owns all Orca mechanics. This skill adds only your role, routing, review, and rulings. If the task starts with `resume`, go to "Resume from a handoff".
+Use `orchestration` for all Orca operations. For `resume <handoff file>`, go to “Handoff and resume”.
 
 ## Your job
 
@@ -25,8 +21,8 @@ You plan the tasks, write specs, rule on questions, keep the ledger, and report 
 Choose whoever costs your context the least.
 
 - **You:** known steps, short output, nothing to review (commit reviewed work, one status command). If a permission check blocks a worker from an action such as a push or opening a PR, do that action yourself. At the first unexpected result, delegate.
-- **Subagent:** reading, searching, test runs, lookups, scoped re-reviews of a fix, and other work that needs no full review. Brief it with the outcome, where to look, and a return of 20 lines or less; longer detail goes to a file in the task folder (see "Start").
-- **Worker:** an authored change to code, configuration, or a document; task and final reviews; research verification; work that needs Codex or its own worktree.
+- **Subagent:** reading, searching, test runs, lookups, and other work that needs no full review. Brief it with the outcome, where to look, and a return of 20 lines or less; longer detail goes to a file in the task folder (see "Start").
+- **Worker:** an authored change to code, configuration, or a document; task and final reviews; research verification; work that needs its own worktree.
 
 If you are not sure, use a subagent. This skill is the user's instruction to use subagents where this section says so. Never touch files that an active worker owns.
 
@@ -43,7 +39,8 @@ The user has read only the task text and your messages, not the ledger, reports,
 
 Write each spec to a file and pass it with `--spec-file <path>`. Besides what the `orchestration` guide asks for, each spec names:
 
-- **Report file path** under `.coordinator/<task>/`, relative to the worker's own worktree. A Codex worker cannot write outside its worktree. Read the report from the worktree path in the `worker-start` receipt, and give other workers that need it the full path. Add the line "Report as `${CLAUDE_SKILL_DIR}/reporting.md` says." That file defines the report summary, the implementer's diff file, and the review format.
+- **Report path** under `.coordinator/<task>/`, relative to the worker’s worktree. Resolve it against the worktree in the `worker-start` receipt before reading or sharing it.
+- **Inputs** by absolute path. Tell workers to follow [reporting.md](reporting.md) beside this skill.
 - **Sources** the worker must use or avoid.
 - **Decisions the worker makes itself**, so it does not `ask` about small choices.
 - **Sub-workers:** none, unless you allow read-only subagents for research that splits into parts.
@@ -54,7 +51,7 @@ Before you dispatch Hard work or a spec that later tasks build on, give the spec
 
 ## Model and effort
 
-Choose agent, model, and effort for every worker and subagent from `models.md` in this skill's directory.
+Use native subagents with session defaults. Choose Orca worker models and effort from [models.md](models.md).
 
 When a worker falls short (missing acceptance items, claims without evidence, stuck, or stopped without reporting), retry with one change: more context in the spec, then one level more effort, then the next model (`sonnet`, `opus`, `fable`), then a split task.
 
@@ -62,7 +59,7 @@ When a worker falls short (missing acceptance items, claims without evidence, st
 
 Every authored change gets a review by a new worker. It starts from fresh context: the spec, the implementer's report, and the diff file or document, and none of your reasoning. Do not tell the reviewer what to ignore.
 
-- Critical and Important findings go back to the implementer with `send`. A new subagent re-reviews only the fix. Give it the finding it verifies. After the second fix round, use a new implementer on the next model. After the third, rule on what is still open.
+- Critical and Important findings go back to the implementer with `send`. Give the finding to a fresh subagent to verify only the fix. After the second fix round, use a new implementer on the next model. After the third, rule on what is still open.
 - Minor findings go to the ledger and the finish report.
 - With two or more implementation tasks, a final review of the complete result follows the same rules.
 
@@ -84,7 +81,7 @@ One decision per message. Lead with the decision and your recommendation, then t
 
 ## Handoff and resume
 
-Write a handoff next to the ledger when the context was compacted, when the user asks, or when five or more waves are complete and two or more remain. Wait until no subagent is active. It contains the goal, done criteria, Run ID, ledger path, each task's status (with dispatch ID if active), all rulings and open questions, and the next three actions. Then tell the user: "Start a new session and run `/coordinator resume <handoff path>`."
+Write a handoff next to the ledger when the context was compacted, when the user asks, or when five or more waves are complete and two or more remain. Wait until no subagent is active. It contains the goal, done criteria, Run ID, ledger path, each task's status (with dispatch ID if active), all rulings and open questions, and the next three actions. Show how to resume in a new session using the original skill invocation followed by `resume <actual handoff path>`.
 
 To resume: read the handoff and the ledger, `run-use` the Run, run `worker-list` and `check`, and process what they show before you dispatch new work. Never dispatch again a task the ledger marks complete.
 

@@ -1,11 +1,8 @@
-# Model and effort for workers
+# Model and effort for Orca workers
 
 > These are the author's defaults. Model names, Codex limits, and costs change, and your plans differ: edit this file to match yours.
 
-This file applies to every agent that starts another agent: the coordinator, and a worker that the coordinator allowed to start subagents.
-
-- For an Orca worker, always pass `--agent` and `--model` on `worker-start`. This file is the user's explicit model instruction, so it overrides the `orchestration` default of omitting `--model`. Pass `--effort` only when the table gives a value. Write the agent, model, and effort from the receipt to the ledger; a difference from what you passed means Orca chose a fallback.
-- For a Claude Code subagent, always pass `model` and ignore the effort column. Subagents cannot run Codex, so only the coordinator starts Codex workers.
+Always pass `--agent` and `--model` on `worker-start`. This file is the user's explicit model instruction, so it overrides the `orchestration` default of omitting `--model`. Pass `--effort` only when the table gives a value. Write the agent, model, and effort from the receipt to the ledger; a difference from what you passed means Orca chose a fallback.
 
 | Work                                                                                                                                                     | Agent    | Model          | Orca `--effort` |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------- | --------------- |
@@ -18,9 +15,7 @@ This file applies to every agent that starts another agent: the coordinator, and
 | External writing: final text for readers outside the project, such as Confluence pages, proposals, and decision reports for other teams                  | `claude` | `fable`        | omit            |
 | Review of `fable` external writing                                                                                                                       | `claude` | `opus`         | `xhigh`         |
 
-Always pass `--effort` for Codex: its default differs between machines and CLI versions.  Use higher effort levels `xhigh`, `max`, or `ultra` at your discretion for harder problems.
-
-A scoped re-review uses `sonnet`, or `opus` when the implementer used `opus` or `fable` or a Codex review found the issue. It never uses Codex.
+Always pass `--effort` for Codex workers: its default differs between machines and CLI versions.  Use higher effort levels `xhigh`, `max`, or `ultra` at your discretion for harder problems.
 
 ## Fable
 
@@ -28,10 +23,9 @@ A scoped re-review uses `sonnet`, or `opus` when the implementer used `opus` or 
 
 ## Codex
 
-Codex usage limits are much lower than Claude limits, so use Codex only for the two Codex rows.
+Codex usage limits are much lower than Claude limits, so start Codex workers only for the two Codex rows.
 
 - The Codex model names in the table are families, not IDs that `--model` accepts. Before the first Codex worker of a session, run `orca agent models --agent codex` and use the ID with the highest version in each family (for example `gpt-6.2-sol`, not `gpt-6.1-sol`). The `(default)` mark in that list is the local Codex config, not the newest model.
 - Tell the `sol` reviewer that its job is to find what is wrong, not to confirm what is right.
 - **Astra budget:** at most 3 `astra` reviews in any 5-hour window. Write each start time to the ledger and count before each new one.
 - **Fallback:** if the budget is used up or Codex reports a usage or rate limit, use `opus` with `--effort high` and record it as a ruling. Do not wait for the limit to reset unless the user asks.
-- A Codex worker cannot load Claude skills, so its spec names every input, including `reporting.md`, as a file path.

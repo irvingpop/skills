@@ -1,13 +1,15 @@
 # irvingpop/skills
 
-Public Claude Code plugin marketplace (`name: irvingpop`). Each plugin in `plugins/` holds one or more skills in the Agent Skills format.
+Public Codex and Claude Code plugin marketplace (`name: irvingpop`). Each plugin in `plugins/` holds one or more skills in the Agent Skills format.
 
 ## Layout
 
 ```
-.claude-plugin/marketplace.json     catalog: one entry per plugin
+.agents/plugins/marketplace.json    Codex catalog
+.claude-plugin/marketplace.json     Claude Code catalog
 plugins/<plugin>/
-  .claude-plugin/plugin.json        manifest; "name" must equal the catalog entry "name"
+  .codex-plugin/plugin.json         Codex manifest
+  .claude-plugin/plugin.json        Claude Code manifest
   README.md                         prerequisites, install, use
   skills/<skill>/SKILL.md           frontmatter "name" must equal <skill>
 ```
@@ -16,7 +18,7 @@ plugins/<plugin>/
 
 - Public repo: no employer-internal content, no personal names or paths, no secrets.
 - Write skill text for any user ("the user"), not for the author.
-- Refer to a skill's own files with `${CLAUDE_SKILL_DIR}/...`, never an absolute or `~` path.
+- Link to skill files relative to `SKILL.md` so both clients can resolve them.
 - `SKILL.md` under 500 lines; detail goes in files that `SKILL.md` links to directly.
 - Description: third person, says what the skill does and when to use it, no angle brackets.
 - Never rename a published plugin. Use `displayName` for a label change, or add to `renames` in `marketplace.json`.
@@ -40,8 +42,8 @@ Before you add a rule, ask: would a capable colleague get this wrong without it?
 
 ## Adding a plugin
 
-1. Create `plugins/<plugin>/` with `plugin.json`, `README.md`, and `skills/`.
-2. Add the catalog entry to `marketplace.json`.
+1. Create `plugins/<plugin>/` with both manifests, `README.md`, and `skills/`.
+2. Use the same plugin name in both catalogs and both manifests.
 3. Add a row to the plugin table in `README.md`.
 4. Validate.
 
