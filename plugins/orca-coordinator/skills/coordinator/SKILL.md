@@ -5,6 +5,7 @@ disable-model-invocation: true
 argument-hint: <task to coordinate> | resume <handoff file>
 compatibility: Requires Orca and its orchestration skill. Default workers include Claude Code.
 ---
+
 # Coordinator session
 
 Use `orchestration` for all Orca operations. For `resume <handoff file>`, go to “Handoff and resume”.
@@ -60,6 +61,7 @@ Every Orca worker must have a tagged and searchable title identifying its coordi
 
 - Derive the project identifier from the task folder: `.coordinator/<task>/` → `<task>`.
 - Always pass `--task-title '[WORKER <task>] <purpose>'` when creating a task with `worker-start` or `task-create`.
+- `send` has no `--task-title`: when a `send` to a finished worker creates a follow-up task, use the same tagged title as `--subject`.
 - Use a short, descriptive purpose beginning with an action verb.
 - Apply this convention to all workers, including implementers, researchers, reviewers, and verification workers.
 - Preserve the same project identifier across waves, retries, handoffs, and resumed coordinator sessions.
