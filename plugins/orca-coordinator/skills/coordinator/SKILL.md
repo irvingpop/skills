@@ -5,7 +5,6 @@ disable-model-invocation: true
 argument-hint: <task to coordinate> | resume <handoff file>
 compatibility: Requires Orca and its orchestration skill. Default workers include Claude Code.
 ---
-
 # Coordinator session
 
 Use `orchestration` for all Orca operations. For `resume <handoff file>`, go to “Handoff and resume”.
@@ -54,6 +53,17 @@ Before you dispatch Hard work or a spec that later tasks build on, give the spec
 Use native subagents with session defaults. Choose Orca worker models and effort from [models.md](models.md).
 
 When a worker falls short (missing acceptance items, claims without evidence, stuck, or stopped without reporting), retry with one change: more context in the spec, then one level more effort, then the next model (`sonnet`, `opus`, `fable`), then a split task.
+
+## Worker naming
+
+Every Orca worker must have a tagged and searchable title identifying its coordinator project and purpose.
+
+- Derive the project identifier from the task folder: `.coordinator/<task>/` → `<task>`.
+- Always pass `--task-title '[WORKER <task>] <purpose>'` when creating a task with `worker-start` or `task-create`.
+- Use a short, descriptive purpose beginning with an action verb.
+- Apply this convention to all workers, including implementers, researchers, reviewers, and verification workers.
+- Preserve the same project identifier across waves, retries, handoffs, and resumed coordinator sessions.
+- Keep the entire title under 80 characters.
 
 ## Review
 
