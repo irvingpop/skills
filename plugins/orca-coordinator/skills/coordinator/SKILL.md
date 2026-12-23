@@ -4,6 +4,12 @@ description: Coordinates Orca workers, reviews, and decisions. Use to start a ta
 disable-model-invocation: true
 argument-hint: <task to coordinate> | resume <handoff file>
 compatibility: Requires Orca and its orchestration skill. Default workers include Claude Code.
+hooks:
+  PostToolUse:
+    - hooks:
+        - type: command
+          command: bash "${CLAUDE_PLUGIN_ROOT}/scripts/context-usage.sh"
+          timeout: 5
 ---
 
 # Coordinator session
@@ -93,7 +99,19 @@ One decision per message. Lead with the decision and your recommendation, then t
 
 ## Handoff and resume
 
-Write a handoff next to the ledger when the context was compacted, when the user asks, or when five or more waves are complete and two or more remain. Wait until no subagent is active. It contains the goal, done criteria, Run ID, ledger path, each task's status (with dispatch ID if active), all rulings and open questions, and the next three actions. Show how to resume in a new session using the original skill invocation followed by `resume <actual handoff path>`.
+Hand off to a new coordinator between 40% and 60% of your context window. You cannot see your usage; a hook tells you at 40% and again from 60%.
+
+- **From 40%:** dispatch no new implementation tasks. Rule on the reports you already have, then hand off as soon as no subagent is active; do not wait for workers. If only the finish report remains, finish instead.
+- **At 60%:** hand off now. List the task of any active subagent as not done.
+- **Also** hand off after a compaction, or when the user asks.
+
+Active workers, including reviewers, belong to the Run and report to the coordinator that takes it over.
+
+Write the handoff next to the ledger. It contains the goal, done criteria, Run ID, ledger path, each task's status (with dispatch ID if active), all rulings and open questions, and the next three actions. Then start the new coordinator from the same checkout, with your own agent, model, and effort (omit `--effort` if you do not know it):
+
+`orca agent launch --agent <agent> --model <model> --effort <effort> --prompt '<original skill invocation> resume <absolute handoff path>' --json`
+
+The original skill invocation is `/orca-coordinator:coordinator` in Claude Code and `$orca-coordinator:coordinator` in Codex. When the receipt shows the prompt was delivered (`journaled` or `handed-to-terminal`), tell the user which session continues the work, then stop. From then on, ignore hook messages and do not act on the Run, also if a message wakes you: two coordinators must never act on one Run. If the launch reply is lost, retry only as the error says, because the session may be running. If the launch fails, give the user the skill invocation to run in a new session.
 
 To resume: read the handoff and the ledger, `run-use` the Run, run `worker-list` and `check`, and process what they show before you dispatch new work. Never dispatch again a task the ledger marks complete.
 

@@ -15,6 +15,7 @@
     "coordinator"
   ],
   "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "Orca Coordinator",
     "shortDescription": "Plan tasks, dispatch Orca workers, and review their changes."

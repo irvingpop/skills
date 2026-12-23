@@ -13,6 +13,7 @@ jobs:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code
       - run: claude plugin validate .
+      - run: bash plugins/orca-coordinator/scripts/context-usage.test.sh
       - run: npm install -g @openai/codex
       - name: Test Codex installation
         run: |
