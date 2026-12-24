@@ -75,9 +75,9 @@ The coordinator asks you before anything hard to reverse (publish, delete, merge
 
 Models lose accuracy as their context window fills, and most cannot see how full it is. A small hook reads the usage from the session transcript after each tool call. It tells the coordinator to plan a handoff at 40% and to hand off at 60%. To change these limits, edit `plan_at` and `handoff_at` in `scripts/context-usage.sh`, and the same numbers in `SKILL.md`.
 
-- **Codex:** Codex skips plugin hooks until you trust them. Run `/hooks` after you install the plugin, and again if an update changes the hook. The hook stays silent in sessions that do not use the coordinator.
-- **Claude Code:** needs version 2.1.345 or later; older versions never report usage, so the coordinator hands off only after a compaction or when you ask. The hook runs only in coordinator sessions.
-- **Resumed sessions:** after `claude --resume`, the hook is off until you run the coordinator skill again. Do the same in Codex if a resumed session gives no usage messages.
+- **Codex:** Codex skips plugin hooks until you trust them. Run `/hooks` after you install the plugin, and again if an update changes the hook.
+- **Claude Code:** needs version 2.1.345 or later; older versions never report usage, so the coordinator hands off only after a compaction or when you ask.
+- **Other sessions:** the hook stays silent until you start the coordinator by its skill name. It then stays on when the session is resumed. If a coordinator gives no usage messages, run the skill again.
 - **Old sessions:** the previous coordinator stays open after a handoff. Close it when you no longer need its history.
 - **Auto-compact:** if it is on, set it above 60% of the window. Otherwise the session can compact before it hands off.
 
@@ -89,4 +89,4 @@ Models lose accuracy as their context window fills, and most cannot see how full
 | `skills/coordinator/models.md` | Which agent, model, and effort to use for each kind of work. **Edit this for your own plans and limits.** |
 | `skills/coordinator/reporting.md` | The report format that workers follow |
 | `scripts/context-usage.sh` | The hook that reports context window usage. Test: `scripts/context-usage.test.sh` |
-| `hooks/codex.json` | Turns on the hook in Codex. In Claude Code, `SKILL.md` does this. |
+| `hooks/hooks.json` | Turns on the hook in Claude Code and Codex |

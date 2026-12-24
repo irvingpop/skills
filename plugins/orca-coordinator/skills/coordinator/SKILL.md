@@ -4,12 +4,6 @@ description: Coordinates Orca workers, reviews, and decisions. Use to start a ta
 disable-model-invocation: true
 argument-hint: <task to coordinate> | resume <handoff file>
 compatibility: Requires Orca and its orchestration skill. Default workers include Claude Code.
-hooks:
-  PostToolUse:
-    - hooks:
-        - type: command
-          command: bash "${CLAUDE_PLUGIN_ROOT}/scripts/context-usage.sh"
-          timeout: 5
 ---
 
 # Coordinator session

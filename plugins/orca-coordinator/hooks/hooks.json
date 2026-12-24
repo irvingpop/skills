@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/context-usage.sh\"", "timeout": 5, "statusMessage": "Checking for a coordinator start" }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/context-usage.sh\"", "timeout": 5, "statusMessage": "Checking coordinator context usage" }] }
+    ]
+  }
+}

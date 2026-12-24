@@ -29,20 +29,21 @@ save_level() { { echo "$1" >"$state"; } 2>/dev/null; }
 [[ $input == *'"agent_id"'* ]] && exit 0 # a subagent's tool call
 get_string transcript_path "$input"
 transcript=$value
-[[ -f $transcript ]] || exit 0
+[[ -n $transcript ]] || exit 0
 state="${TMPDIR:-/tmp}/coordinator-context-${transcript##*/}"
 
-# Claude Code runs this hook only while the skill is active. Codex runs plugin hooks
-# in every session, so there a prompt that starts the coordinator turns it on.
-if [[ $1 == --codex ]]; then
-  get_string hook_event_name "$input"
-  if [[ $value == UserPromptSubmit ]]; then
-    # shellcheck disable=SC2016 # a literal $, as the user types it
-    [[ ${input#*\"prompt\"} == *'$orca-coordinator:coordinator'* && ! -e $state ]] && save_level 0
-    exit 0
-  fi
-  [[ -e $state ]] || exit 0
+# Plugin hooks run in every session, so a prompt that starts the coordinator turns this on.
+# The state file keeps it on when the session is resumed. (Hooks in the skill's own
+# frontmatter would be lost then, and Orca resumes idle chats by itself.)
+get_string hook_event_name "$input"
+if [[ $value == UserPromptSubmit ]]; then
+  # On the first prompt of a session, the transcript file does not exist yet.
+  prompt=${input#*\"prompt\"}
+  [[ $prompt == *[/\$]orca-coordinator:coordinator* || $prompt =~ ^[[:space:]]*:[[:space:]]*\"/coordinator[\"[:space:]] ]] &&
+    [[ ! -e $state ]] && save_level 0
+  exit 0
 fi
+[[ -e $state && -f $transcript ]] || exit 0
 
 # shortcut: reads only the last 256 KB; a larger last entry (an image) skips one check.
 entry=$(tail -c 262144 "$transcript" |
