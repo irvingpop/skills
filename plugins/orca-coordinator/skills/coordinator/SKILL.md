@@ -45,7 +45,7 @@ Write each spec to a file and pass it with `--spec-file <path>`. Besides what th
 - **Decisions the worker makes itself**, so it does not `ask` about small choices.
 - **Sub-workers:** none, unless you allow read-only subagents for research that splits into parts.
 
-Two workers never own the same file.
+Two workers never own the same file. Never put your own model or attribution line in a spec; the worker has its own.
 
 Before you dispatch Hard work or a spec that later tasks build on, give the spec to a new subagent with no other context. It tells you in its own words what the task is and which choices the spec leaves open. Fix the spec where its answer differs from your intent.
 
