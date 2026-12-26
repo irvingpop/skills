@@ -6,7 +6,7 @@ Runs a task as a coordinator session in Orca. The coordinator plans the work, wr
 
 A single agent session on a large task fills its context with file reads and test output, reviews its own work, and stops to ask you about every small choice. The coordinator changes that:
 
-- **Long tasks finish in one session.** The coordinator keeps only decisions in its context. Workers and subagents do the reading, editing, and test runs. A ledger file and a handoff file let a new session continue where the last one stopped, also after a context compaction.
+- **Long tasks keep going.** The coordinator keeps only decisions in its context. Workers and subagents do the reading, editing, and test runs. When its context window is 40% to 60% full, it writes a handoff file and starts a new coordinator session that continues the work.
 - **Every change gets an independent review.** No change is accepted on the word of the agent that made it. A new worker reviews each change against its spec, and the final result gets an adversarial review by a different model (Codex), which catches errors that the same model tends to miss.
 - **You are interrupted only for real decisions.** The coordinator asks you before anything hard to reverse, before it changes the goal, and when every option is a guess. It decides everything else, keeps going, and lists each decision with its cost if wrong, so you can check them at the end instead of answering them one by one.
 - **Model selection.** Both coordinators use their own subagents for research, tests, and checking fixes. The table in `models.md` controls Orca workers, including implementers and independent reviewers.
@@ -71,6 +71,16 @@ If another skill also uses the name `coordinator`, run `/orca-coordinator:coordi
 
 The coordinator asks you before anything hard to reverse (publish, delete, merge, spend money), before it changes the goal, and when every option is a guess. It decides everything else and lists its rulings in the final report.
 
+## Context window handoff
+
+Models lose accuracy as their context window fills, and most cannot see how full it is. A small hook reads the usage from the session transcript after each tool call. It tells the coordinator to plan a handoff at 40% and to hand off at 60%. To change these limits, edit `plan_at` and `handoff_at` in `scripts/context-usage.sh`, and the same numbers in `SKILL.md`.
+
+- **Codex:** Codex skips plugin hooks until you trust them. Run `/hooks` after you install the plugin, and again if an update changes the hook.
+- **Claude Code:** needs version 2.1.345 or later; older versions never report usage, so the coordinator hands off only after a compaction or when you ask.
+- **Other sessions:** the hook stays silent until you start the coordinator by its skill name. It then stays on when the session is resumed. If a coordinator gives no usage messages, run the skill again.
+- **Old sessions:** the previous coordinator stays open after a handoff. Close it when you no longer need its history.
+- **Auto-compact:** if it is on, set it above 60% of the window. Otherwise the session can compact before it hands off.
+
 ## Files
 
 | File | Contents |
@@ -78,3 +88,5 @@ The coordinator asks you before anything hard to reverse (publish, delete, merge
 | `skills/coordinator/SKILL.md` | Coordinator role, routing, review loop, rulings, handoff, finish report |
 | `skills/coordinator/models.md` | Which agent, model, and effort to use for each kind of work. **Edit this for your own plans and limits.** |
 | `skills/coordinator/reporting.md` | The report format that workers follow |
+| `scripts/context-usage.sh` | The hook that reports context window usage. Test: `scripts/context-usage.test.sh` |
+| `hooks/hooks.json` | Turns on the hook in Claude Code and Codex |

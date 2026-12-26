@@ -45,7 +45,7 @@ Write each spec to a file and pass it with `--spec-file <path>`. Besides what th
 - **Decisions the worker makes itself**, so it does not `ask` about small choices.
 - **Sub-workers:** none, unless you allow read-only subagents for research that splits into parts.
 
-Two workers never own the same file.
+Two workers never own the same file. Never put your own model or attribution line in a spec; the worker has its own.
 
 Before you dispatch Hard work or a spec that later tasks build on, give the spec to a new subagent with no other context. It tells you in its own words what the task is and which choices the spec leaves open. Fix the spec where its answer differs from your intent.
 
@@ -54,6 +54,18 @@ Before you dispatch Hard work or a spec that later tasks build on, give the spec
 Use native subagents with session defaults. Choose Orca worker models and effort from [models.md](models.md).
 
 When a worker falls short (missing acceptance items, claims without evidence, stuck, or stopped without reporting), retry with one change: more context in the spec, then one level more effort, then the next model (`sonnet`, `opus`, `fable`), then a split task.
+
+## Worker naming
+
+Every Orca worker must have a tagged and searchable title identifying its coordinator project and purpose.
+
+- Derive the project identifier from the task folder: `.coordinator/<task>/` → `<task>`.
+- Always pass `--task-title '[WORKER <task>] <purpose>'` when creating a task with `worker-start` or `task-create`.
+- `send` has no `--task-title`: when a `send` to a finished worker creates a follow-up task, use the same tagged title as `--subject`.
+- Use a short, descriptive purpose beginning with an action verb.
+- Apply this convention to all workers, including implementers, researchers, reviewers, and verification workers.
+- Preserve the same project identifier across waves, retries, handoffs, and resumed coordinator sessions.
+- Keep the entire title under 80 characters.
 
 ## Review
 
@@ -81,7 +93,19 @@ One decision per message. Lead with the decision and your recommendation, then t
 
 ## Handoff and resume
 
-Write a handoff next to the ledger when the context was compacted, when the user asks, or when five or more waves are complete and two or more remain. Wait until no subagent is active. It contains the goal, done criteria, Run ID, ledger path, each task's status (with dispatch ID if active), all rulings and open questions, and the next three actions. Show how to resume in a new session using the original skill invocation followed by `resume <actual handoff path>`.
+Hand off to a new coordinator between 40% and 60% of your context window. You cannot see your usage; a hook tells you at 40% and again from 60%.
+
+- **From 40%:** dispatch no new implementation tasks. Rule on the reports you already have, then hand off as soon as no subagent is active; do not wait for workers. If only the finish report remains, finish instead.
+- **At 60%:** hand off now. List the task of any active subagent as not done.
+- **Also** hand off after a compaction, or when the user asks.
+
+Active workers, including reviewers, belong to the Run and report to the coordinator that takes it over.
+
+Write the handoff next to the ledger. It contains the goal, done criteria, Run ID, ledger path, each task's status (with dispatch ID if active), all rulings and open questions, and the next three actions. Then start the new coordinator from the same checkout, with your own agent, model, and effort (omit `--effort` if you do not know it):
+
+`orca agent launch --agent <agent> --model <model> --effort <effort> --prompt '<original skill invocation> resume <absolute handoff path>' --json`
+
+The original skill invocation is `/orca-coordinator:coordinator` in Claude Code and `$orca-coordinator:coordinator` in Codex. When the receipt shows the prompt was delivered (`journaled` or `handed-to-terminal`), tell the user which session continues the work, then stop. From then on, ignore hook messages and do not act on the Run, also if a message wakes you: two coordinators must never act on one Run. If the launch reply is lost, retry only as the error says, because the session may be running. If the launch fails, give the user the skill invocation to run in a new session.
 
 To resume: read the handoff and the ledger, `run-use` the Run, run `worker-list` and `check`, and process what they show before you dispatch new work. Never dispatch again a task the ledger marks complete.
 
