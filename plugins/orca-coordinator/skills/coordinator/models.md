@@ -2,24 +2,25 @@
 
 > These are the author's defaults. Model names, Codex limits, and costs change, and your plans differ: edit this file to match yours.
 
-Always pass `--agent` and `--model` on `worker-start`. This file is the user's explicit model instruction, so it overrides the `orchestration` default of omitting `--model`. Pass `--effort` only when the table gives a value. Write the agent, model, and effort from the receipt to the ledger; a difference from what you passed means Orca chose a fallback.
+Always pass `--agent` and `--model` on `worker-start`. This file is the user's explicit model instruction, so it overrides the `orchestration` default of omitting `--model`. Pass `--effort` only when the table gives a value, or when you raise it as described below the table. Write the agent, model, and effort from the receipt to the ledger; a difference from what you passed means Orca chose a fallback.
 
-| Work                                                                                                                                                     | Agent    | Model          | Orca `--effort` |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------- | --------------- |
-| Mechanical: known steps with a large output or many repeats: grep sweeps, inventories, test and build runs, the same edit in many files                  | `claude` | `haiku`        | omit            |
-| Default: exploration that needs judgment, normal implementation, bounded bug fixes, tests, task reviews of `haiku` or `sonnet` work                      | `claude` | `sonnet`       | omit            |
-| Hard: design, a bug that needs investigation across many files or systems, cross-cutting refactors, security review, research that combines many sources | `claude` | `opus`         | `xhigh`         |
-| Adversarial review: the final review of the complete result, and the task review of Hard work                                                            | `codex`  | `sol`          | `medium`        |
-| Review of a plan or design that a `fable` worker wrote                                                                                                   | `codex`  | `astra`        | `medium`        |
-| Internal writing: Jira ticket text, status notes, plans that the coordinator or workers use                                                              | `claude` | `sonnet`       | omit            |
-| External writing: final text for readers outside the project, such as Confluence pages, proposals, and decision reports for other teams                  | `claude` | `fable`        | omit            |
-| Review of `fable` external writing                                                                                                                       | `claude` | `opus`         | `xhigh`         |
 
-Always pass `--effort` for Codex workers: its default differs between machines and CLI versions.  Use higher effort levels `xhigh`, `max`, or `ultra` at your discretion for harder problems.
+| Work                                                                                                                                                     | Agent    | Model    | Orca `--effort` |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------- | --------------- |
+| Mechanical: known steps with a large output or many repeats: grep sweeps, inventories, test and build runs, the same edit in many files                  | `claude` | `sonnet` | `low`           |
+| Default: exploration that needs judgment, normal implementation, bounded bug fixes, tests, task reviews of `haiku` or `sonnet` work                      | `claude` | `sonnet` | omit            |
+| Hard: design, a bug that needs investigation across many files or systems, cross-cutting refactors, security review, research that combines many sources | `claude` | `opus`   | `high`          |
+| Adversarial review: the final review of the complete result, and the task review of Hard work                                                            | `codex`  | `sol`    | `medium`        |
+| Review of a plan, design, or writing that a `fable` worker wrote                                                                                         | `codex`  | `astra`  | `medium`        |
+| Internal writing: Jira ticket text, status notes, plans that the coordinator or workers use                                                              | `claude` | `sonnet` | omit            |
+| External writing: final text for readers outside the project, such as Confluence pages, proposals, and decision reports for other teams                  | `claude` | `fable`  | omit            |
 
-## Fable
 
-`fable` costs 2.5 times as much as `opus` per token. Spend it on prose, not on reading. A `fable` writer works only from a draft or brief that a `sonnet` or `opus` worker prepared, and does no research: if a fact is missing, it reports the gap and stops. Other than external writing, `fable` is only a retry step.
+The table values are defaults. For harder work you may raise effort to `xhigh` or `max`, only to a level that `orca agent models --agent <agent> --json` lists for that model. Never use `ultra`. Always pass `--effort` for Codex workers: its default differs between machines and CLI versions.
+
+## External writing models
+
+Fable and Astra provide the best written text, meant for human readers.  To use them efficiently, provide them briefs containing all of the facts generated by lower models such as Opus, Sonnet, or Sol. 
 
 ## Codex
 
